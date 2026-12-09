@@ -19,7 +19,7 @@ class Camera:
     ) -> None:
         self.x = x
         self.y = y
-        self.angle = angle
+        self.angle = angle % math.tau
         self.fov_deg = fov_deg
         self.bob_offset: float = 0.0
 
@@ -38,7 +38,7 @@ class Camera:
         """Sync camera pose with player controller."""
         self.x = x
         self.y = y
-        self.angle = angle
+        self.angle = angle % math.tau
         self.bob_offset = math.sin(bob_phase) * 5.0 if is_moving else self.bob_offset * 0.8
         self.sync_vectors()
 

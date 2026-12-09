@@ -129,6 +129,28 @@ def generate_wall_textures(size: int = config.WALL_TEXTURE_SIZE) -> None:
     draw.line([cx, cy - 96, cx, cy + 96], fill=(64, 96, 120), width=2)
     img.save(config.TEXTURES_DIR / "wall_mural.png")
 
+    # 8. Mirror / Distortion glass panel
+    arr = np.full((s, s, 3), (30, 48, 66), dtype=np.uint8)
+    arr = _add_noise(arr, 2.5, seed=108)
+    img = Image.fromarray(arr, "RGB")
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, s - 1, s - 1], outline=(18, 28, 38), width=6)
+    draw.rectangle([18, 18, s - 18, s - 18], fill=(38, 62, 84), outline=(145, 205, 232), width=3)
+    draw.line([36, s - 36, s - 36, 36], fill=(95, 155, 190), width=4)
+    draw.line([64, s - 36, s - 36, 64], fill=(150, 210, 236), width=2)
+    img.save(config.TEXTURES_DIR / "wall_mirror.png")
+
+    # 9. Core Chamber conduit wall
+    arr = np.full((s, s, 3), (18, 26, 36), dtype=np.uint8)
+    arr = _add_noise(arr, 3.0, seed=109)
+    img = Image.fromarray(arr, "RGB")
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, s - 1, s - 1], outline=(12, 18, 26), width=6)
+    for x in (48, s // 2, s - 48):
+        draw.line([x, 12, x, s - 12], fill=(117, 185, 216), width=4)
+    draw.rectangle([20, s // 2 - 14, s - 20, s // 2 + 14], fill=(24, 38, 52), outline=(197, 139, 104), width=2)
+    img.save(config.TEXTURES_DIR / "wall_core.png")
+
 
 def _new_sprite(size: int) -> tuple[Image.Image, ImageDraw.ImageDraw]:
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -233,6 +255,28 @@ def generate_sprites(size: int = config.SPRITE_TEXTURE_SIZE) -> None:
     glow = img.filter(ImageFilter.GaussianBlur(radius=4))
     img = Image.alpha_composite(glow, img)
     img.save(config.SPRITES_DIR / "sprite_ghost.png")
+
+    # Collectible Prism / Core Stabilizer
+    img, d = _new_sprite(s)
+    d.polygon([(cx, 92), (cx + 32, 136), (cx, 180), (cx - 32, 136)], fill=(117, 185, 216, 235), outline=(228, 240, 248, 255))
+    d.polygon([(cx, 106), (cx + 16, 136), (cx, 166), (cx - 16, 136)], fill=(197, 139, 104, 210))
+    img.save(config.SPRITES_DIR / "sprite_prism.png")
+
+    # Placement Pedestal (empty & filled)
+    for filled in (False, True):
+        img, d = _new_sprite(s)
+        d.rectangle([cx - 34, 148, cx + 34, 224], fill=(34, 46, 58, 255), outline=(82, 104, 124, 255), width=3)
+        d.rectangle([cx - 42, 134, cx + 42, 152], fill=(24, 34, 46, 255), outline=(117, 185, 216, 255), width=2)
+        if filled:
+            d.polygon([(cx, 72), (cx + 24, 106), (cx, 136), (cx - 24, 106)], fill=(117, 216, 188, 245), outline=(228, 245, 250, 255))
+        img.save(config.SPRITES_DIR / ("sprite_pedestal_filled.png" if filled else "sprite_pedestal_empty.png"))
+
+    # Ending Beacon Pillar
+    img, d = _new_sprite(s)
+    d.rectangle([cx - 36, 118, cx + 36, 226], fill=(24, 34, 46, 255), outline=(117, 185, 216, 255), width=3)
+    d.ellipse([cx - 26, 54, cx + 26, 106], fill=(117, 185, 216, 200), outline=(228, 234, 240, 255), width=3)
+    d.ellipse([cx - 12, 68, cx + 12, 92], fill=(197, 139, 104, 255))
+    img.save(config.SPRITES_DIR / "sprite_ending_beacon.png")
 
 
 def _write_wav(path: Path, samples: np.ndarray, sample_rate: int = 22050) -> None:

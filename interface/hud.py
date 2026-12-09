@@ -86,7 +86,7 @@ class HUD:
 
         # Bottom minimal key hint
         hint_surf = font_sm.render(
-            "WASD Move  |  Mouse Look  |  E Interact  |  J Journal  |  I Inventory  |  F Light  |  ESC Pause",
+            "WASD Move  |  Mouse Look  |  E Interact  |  J Journal  |  I Inventory  |  F Light  |  F3 FPS  |  ESC Pause",
             True,
             config.COLOR_TEXT_MUTED,
         )

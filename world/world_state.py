@@ -64,6 +64,9 @@ class GameObject:
         elif self.object_type == "exit_conduit":
             if self.current_state.get("stabilized", False) and self.extra.get("sprite_open"):
                 return str(self.extra["sprite_open"])
+        elif self.object_type == "placement_pedestal":
+            if self.current_state.get("placed_item_id") and self.extra.get("sprite_filled"):
+                return str(self.extra["sprite_filled"])
         elif self.object_type == "inspectable":
             if self.current_state.get("sprite"):
                 return str(self.current_state["sprite"])

@@ -30,10 +30,13 @@ class MapLoader:
         raw = self._read_json("chapters.json")
         return {ch["chapter_id"]: ch for ch in raw.get("chapters", [])}
 
-    def load_puzzles_config(self) -> list[dict[str, Any]]:
-        """Return list of puzzle definition dicts."""
+    def load_puzzles_config(self, chapter_id: str | None = None) -> list[dict[str, Any]]:
+        """Return list of puzzle definition dicts, optionally filtered by chapter_id."""
         raw = self._read_json("puzzles.json")
-        return list(raw.get("puzzles", []))
+        puzzles = list(raw.get("puzzles", []))
+        if chapter_id is not None:
+            puzzles = [p for p in puzzles if p.get("chapter_id", "ch_01_awakening") == chapter_id]
+        return puzzles
 
     def load_chapter_world(self, chapter_id: str = "ch_01_awakening") -> tuple[WorldState, dict[str, Any]]:
         """Build a fresh baseline WorldState and return (world_state, chapter_config)."""
@@ -83,6 +86,8 @@ class MapLoader:
             "inspect_text",
         }
         for obj_cfg in objects_raw.get("objects", []):
+            if obj_cfg.get("chapter_id", "ch_01_awakening") != chapter_id:
+                continue
             initial = dict(obj_cfg.get("initial_state", {}))
             extra = {k: v for k, v in obj_cfg.items() if k not in known_keys}
             obj = GameObject(

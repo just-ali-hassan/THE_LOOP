@@ -24,6 +24,9 @@ class InteractionResult:
     sound: str | None = None
     trigger_reset: bool = False
     chapter_completed: bool = False
+    ending_id: str | None = None
+    ending_title: str = ""
+    ending_text: str = ""
 
 
 class InteractionSystem:
@@ -68,6 +71,12 @@ class InteractionSystem:
             return f"[E] Trigger Reality Reset ({target.display_name})"
         if otype == "exit_conduit":
             return f"[E] Activate {target.display_name}"
+        if otype == "placement_pedestal":
+            if target.current_state.get("placed_item_id"):
+                return f"[E] Inspect {target.display_name} (Placed)"
+            return f"[E] Place Item on {target.display_name}"
+        if otype == "ending_console":
+            return f"[E] {target.display_name}"
         return f"[E] Inspect {target.display_name}"
 
     def update_player_plates(self, world: WorldState, px: float, py: float) -> None:
@@ -111,6 +120,10 @@ class InteractionSystem:
             )
         if otype == "exit_conduit":
             return self._interact_exit_conduit(target, world)
+        if otype == "placement_pedestal":
+            return self._interact_placement_pedestal(target, world, inventory)
+        if otype == "ending_console":
+            return self._interact_ending_console(target, world)
         if otype == "pressure_plate":
             return InteractionResult(
                 acted=True,
@@ -227,6 +240,79 @@ class InteractionSystem:
             sound="sfx_interact.wav",
         )
 
+    def _interact_placement_pedestal(
+        self,
+        pedestal: GameObject,
+        world: WorldState,
+        inventory: Inventory,
+    ) -> InteractionResult:
+        if pedestal.current_state.get("placed_item_id"):
+            return InteractionResult(
+                acted=True,
+                message=f"{pedestal.display_name} holds the required artifact.",
+                sound="sfx_interact.wav",
+            )
+        req_item = str(pedestal.extra.get("required_item_id", ""))
+        if req_item and inventory.has_item(req_item):
+            pedestal.current_state["placed_item_id"] = req_item
+            inventory.remove_item(req_item)
+            self.puzzle_system.evaluate_all(world, inventory.item_ids())
+            return InteractionResult(
+                acted=True,
+                message=f"Placed artifact onto {pedestal.display_name}.",
+                sound="sfx_memory.wav",
+            )
+        return InteractionResult(
+            acted=True,
+            message=pedestal.inspect_text,
+            sound="sfx_door_locked.wav",
+        )
+
+    def _interact_ending_console(
+        self,
+        console: GameObject,
+        world: WorldState,
+    ) -> InteractionResult:
+        self.puzzle_system.evaluate_all(world)
+        req_puzzle = console.extra.get("required_puzzle_id")
+        if req_puzzle:
+            pstate = self.puzzle_system.puzzles.get(str(req_puzzle))
+            if pstate is None or pstate.status != PuzzleStatus.SOLVED:
+                return InteractionResult(
+                    acted=True,
+                    message=console.inspect_text,
+                    sound="sfx_door_locked.wav",
+                )
+        min_loop = int(console.extra.get("min_loop", 1))
+        if world.loop_number < min_loop:
+            return InteractionResult(
+                acted=True,
+                message=f"{console.display_name} requires Loop >= {min_loop}.",
+                sound="sfx_door_locked.wav",
+            )
+        ending_id = str(console.extra.get("ending_id", "preserve"))
+        ending_title = str(console.extra.get("ending_title", console.display_name))
+        ending_text = str(console.extra.get("ending_text", console.inspect_text))
+        world.progress_flags["ending_id"] = ending_id
+        world.chapter_completed = True
+        if self.event_bus is not None:
+            self.event_bus.emit(
+                "ending_reached",
+                ending_id=ending_id,
+                ending_title=ending_title,
+                ending_text=ending_text,
+                loop=world.loop_number,
+            )
+        return InteractionResult(
+            acted=True,
+            message=f"{ending_title} triggered!",
+            sound="sfx_puzzle_solved.wav",
+            chapter_completed=True,
+            ending_id=ending_id,
+            ending_title=ending_title,
+            ending_text=ending_text,
+        )
+
     def _interact_exit_conduit(self, conduit: GameObject, world: WorldState) -> InteractionResult:
         puzzle_id = str(conduit.extra.get("puzzle_id", "puz_awakening_exit"))
         self.puzzle_system.evaluate_all(world)
@@ -238,23 +324,28 @@ class InteractionSystem:
                 self.event_bus.emit("chapter_completed", chapter_id=world.chapter_id, loop=world.loop_number)
             return InteractionResult(
                 acted=True,
-                message="Sector A Exit Conduit stabilized! Chapter 01 Complete.",
+                message=f"{conduit.display_name} stabilized! Chapter Complete.",
                 sound="sfx_puzzle_solved.wav",
                 chapter_completed=True,
             )
 
-        # Helpful diagnostic telling player which condition remains
         missing: list[str] = []
-        if world.loop_number < 2:
-            missing.append("Loop >= 2")
-        anchor = world.objects.get("obj_memory_anchor")
-        if anchor is None or not anchor.current_state.get("attuned", False):
-            missing.append("Attuned Memory Anchor")
-        ghost_puz = self.puzzle_system.puzzles.get("puz_ghost_gate")
-        if ghost_puz is None or ghost_puz.status != PuzzleStatus.SOLVED:
-            missing.append("Ghost on Storage Sync Plate")
+        if pstate is not None:
+            cond = pstate.config.get("conditions", {})
+            min_loop = int(cond.get("min_loop", 1))
+            if world.loop_number < min_loop:
+                missing.append(f"Loop >= {min_loop}")
+            req_obj = cond.get("required_object_state")
+            if req_obj:
+                obj = world.objects.get(req_obj["object_id"])
+                if obj is None or obj.current_state.get(req_obj["key"]) != req_obj["value"]:
+                    missing.append(obj.display_name if obj else req_obj["object_id"])
+            for rpid in cond.get("required_puzzles_solved", []):
+                rp = self.puzzle_system.puzzles.get(rpid)
+                if rp is None or rp.status != PuzzleStatus.SOLVED:
+                    missing.append(rp.title if rp else rpid)
         return InteractionResult(
             acted=True,
-            message="Exit Conduit Unstable — Missing: " + ", ".join(missing),
+            message="Exit Conduit Unstable — Missing: " + (", ".join(missing) or conduit.inspect_text),
             sound="sfx_door_locked.wav",
         )

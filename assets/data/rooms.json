@@ -30,34 +30,140 @@
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
       ],
       "rooms": [
-        {
-          "room_id": "room_01_reception",
-          "name": "Reception",
-          "description": "A sterile intake chamber lit by cool ceiling strips.",
-          "bounds": {"x1": 1, "y1": 2, "x2": 5, "y2": 4},
-          "ambient_light": 0.42
-        },
-        {
-          "room_id": "room_02_hallway",
-          "name": "Central Hallway",
-          "description": "The spine corridor linking Reception, Storage, and Observation.",
-          "bounds": {"x1": 7, "y1": 2, "x2": 13, "y2": 11},
-          "ambient_light": 0.34
-        },
-        {
-          "room_id": "room_03_storage",
-          "name": "Storage Vault",
-          "description": "Shielded equipment alcove housing temporal anchors and a pressure sensor.",
-          "bounds": {"x1": 1, "y1": 8, "x2": 5, "y2": 11},
-          "ambient_light": 0.28
-        },
-        {
-          "room_id": "room_04_observation",
-          "name": "Observation Chamber",
-          "description": "Glass-lined monitoring room overlooking the Sector A Exit Conduit.",
-          "bounds": {"x1": 15, "y1": 2, "x2": 20, "y2": 5},
-          "ambient_light": 0.38
-        }
+        {"room_id": "room_01_reception", "name": "Reception", "description": "Sterile intake chamber.", "bounds": {"x1": 1, "y1": 2, "x2": 5, "y2": 4}, "ambient_light": 0.42},
+        {"room_id": "room_02_hallway", "name": "Central Hallway", "description": "Spine corridor linking Sector A.", "bounds": {"x1": 7, "y1": 2, "x2": 13, "y2": 11}, "ambient_light": 0.34},
+        {"room_id": "room_03_storage", "name": "Storage Vault", "description": "Equipment alcove with memory anchors.", "bounds": {"x1": 1, "y1": 8, "x2": 5, "y2": 11}, "ambient_light": 0.28},
+        {"room_id": "room_04_observation", "name": "Observation Chamber", "description": "Monitoring room overlooking Exit Conduit.", "bounds": {"x1": 15, "y1": 2, "x2": 20, "y2": 5}, "ambient_light": 0.38}
+      ]
+    },
+    {
+      "map_id": "ch_02_map",
+      "width": 18,
+      "height": 12,
+      "textures": {
+        "1": "wall_concrete.png",
+        "2": "wall_lab_panel.png",
+        "3": "wall_storage.png",
+        "4": "wall_observation.png",
+        "5": "wall_door.png",
+        "6": "wall_door_locked.png",
+        "7": "wall_mural.png"
+      },
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 2, 2, 2, 2, 2, 1, 3, 3, 7, 3, 3, 1, 4, 4, 4, 4, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 2, 2, 2, 2, 2, 1, 3, 3, 3, 3, 3, 1, 4, 4, 4, 4, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ],
+      "rooms": [
+        {"room_id": "room_05_offices", "name": "Offices", "description": "Abandoned administrative cubicles.", "bounds": {"x1": 1, "y1": 2, "x2": 5, "y2": 9}, "ambient_light": 0.36},
+        {"room_id": "room_06_archive", "name": "Archive", "description": "Records vault housing forgotten logs.", "bounds": {"x1": 7, "y1": 2, "x2": 11, "y2": 9}, "ambient_light": 0.30},
+        {"room_id": "room_07_security", "name": "Security", "description": "Timed security checkpoint.", "bounds": {"x1": 13, "y1": 2, "x2": 16, "y2": 9}, "ambient_light": 0.34}
+      ]
+    },
+    {
+      "map_id": "ch_03_map",
+      "width": 18,
+      "height": 12,
+      "textures": {
+        "1": "wall_concrete.png",
+        "2": "wall_lab_panel.png",
+        "4": "wall_observation.png",
+        "5": "wall_door.png",
+        "6": "wall_door_locked.png",
+        "7": "wall_mural.png",
+        "8": "wall_mirror.png"
+      },
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 2, 2, 7, 2, 2, 2, 8, 8, 8, 8, 8, 8, 1, 4, 4, 4, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 5, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 2, 2, 2, 2, 2, 2, 8, 8, 8, 8, 8, 8, 1, 4, 4, 4, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ],
+      "rooms": [
+        {"room_id": "room_08_changing_hallway", "name": "Changing Hallway", "description": "Corridor whose bulkheads reconfigure across observations.", "bounds": {"x1": 1, "y1": 2, "x2": 6, "y2": 9}, "ambient_light": 0.34},
+        {"room_id": "room_09_mirror_room", "name": "Mirror Room", "description": "Reflective containment chamber.", "bounds": {"x1": 8, "y1": 2, "x2": 12, "y2": 9}, "ambient_light": 0.40},
+        {"room_id": "room_10_clock_room", "name": "Clock Room", "description": "Synchronized temporal telemetry bay.", "bounds": {"x1": 14, "y1": 2, "x2": 16, "y2": 9}, "ambient_light": 0.32}
+      ]
+    },
+    {
+      "map_id": "ch_04_map",
+      "width": 18,
+      "height": 12,
+      "textures": {
+        "1": "wall_concrete.png",
+        "2": "wall_lab_panel.png",
+        "4": "wall_observation.png",
+        "5": "wall_door.png",
+        "6": "wall_door_locked.png",
+        "7": "wall_mural.png",
+        "9": "wall_core.png"
+      },
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 2, 2, 2, 2, 2, 1, 4, 4, 7, 4, 4, 1, 9, 9, 9, 9, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        [1, 2, 2, 2, 2, 2, 1, 4, 4, 4, 4, 4, 1, 9, 9, 9, 9, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ],
+      "rooms": [
+        {"room_id": "room_11_laboratory", "name": "Laboratory", "description": "Neural preservation research lab.", "bounds": {"x1": 1, "y1": 2, "x2": 5, "y2": 9}, "ambient_light": 0.38},
+        {"room_id": "room_12_control_room", "name": "Control Room", "description": "Loop stabilization control deck.", "bounds": {"x1": 7, "y1": 2, "x2": 11, "y2": 9}, "ambient_light": 0.34},
+        {"room_id": "room_13_experiment_chamber", "name": "Experiment Chamber", "description": "Primary reset containment vault.", "bounds": {"x1": 13, "y1": 2, "x2": 16, "y2": 9}, "ambient_light": 0.30}
+      ]
+    },
+    {
+      "map_id": "ch_05_map",
+      "width": 16,
+      "height": 12,
+      "textures": {
+        "1": "wall_concrete.png",
+        "4": "wall_observation.png",
+        "5": "wall_door.png",
+        "6": "wall_door_locked.png",
+        "7": "wall_mural.png",
+        "9": "wall_core.png"
+      },
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 9, 9, 7, 9, 9, 9, 9, 1, 4, 4, 9, 9, 4, 4, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 9, 9, 9, 9, 9, 9, 9, 1, 4, 4, 9, 9, 4, 4, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ],
+      "rooms": [
+        {"room_id": "room_14_core_chamber", "name": "Core Chamber", "description": "Heart of the Continuum temporal engine.", "bounds": {"x1": 1, "y1": 2, "x2": 7, "y2": 9}, "ambient_light": 0.36},
+        {"room_id": "room_15_final_room", "name": "Final Room", "description": "Consciousness nexus with three terminal choices.", "bounds": {"x1": 9, "y1": 2, "x2": 14, "y2": 9}, "ambient_light": 0.42}
       ]
     }
   ]

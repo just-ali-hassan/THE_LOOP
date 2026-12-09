@@ -13,6 +13,7 @@ import config
 from database.database import Database
 from database.save_manager import LoadedSaveData, SaveManager
 from engine.camera import Camera
+from engine.fps_monitor import FpsMonitor
 from engine.renderer import Renderer
 from interface.hud import HUD
 from interface.inventory_ui import InventoryUI
@@ -40,6 +41,7 @@ class GameMode(Enum):
     """Top-level UI and simulation modes."""
 
     MAIN_MENU = auto()
+    CHAPTER_SELECT = auto()
     PLAYING = auto()
     PAUSED = auto()
     JOURNAL = auto()
@@ -108,10 +110,19 @@ class AudioManager:
 class LoopGame:
     """Top-level desktop application encapsulating all subsystems."""
 
-    def __init__(self, db_path: Path | None = None, headless: bool = False) -> None:
+    def __init__(
+        self,
+        db_path: Path | None = None,
+        headless: bool = False,
+        show_fps: bool = False,
+        uncapped: bool = False,
+    ) -> None:
         self.logger = config.configure_logging()
         self.settings = GameSettings.load()
         self.headless = headless
+        self.show_fps = show_fps
+        self.fps_cap = 0 if uncapped else config.TARGET_FPS
+        self.fps_monitor = FpsMonitor()
 
         pygame.init()
         flags = pygame.RESIZABLE
@@ -155,10 +166,19 @@ class LoopGame:
             [
                 ("new_game", "New Game"),
                 ("continue", "Continue"),
+                ("chapter_select", "Select Chapter"),
                 ("settings", "Settings"),
                 ("credits", "Credits"),
                 ("quit", "Quit"),
             ],
+        )
+        chapters_dict = self.map_loader.load_chapters()
+        chapter_items = [(cid, ch["title"]) for cid, ch in chapters_dict.items()]
+        chapter_items.append(("back", "Back"))
+        self.chapter_menu = MenuScreen(
+            "SELECT CHAPTER",
+            "The Continuum Facility Sectors",
+            chapter_items,
         )
         self.pause_menu = MenuScreen(
             "PAUSED",
@@ -210,6 +230,7 @@ class LoopGame:
 
         self.mode = GameMode.MAIN_MENU
         self._settings_return_mode = GameMode.MAIN_MENU
+        self._skip_mouse_frames: int = 0
         self._refresh_menu_states()
         self.audio.start_ambient()
 
@@ -234,6 +255,10 @@ class LoopGame:
             "chapter_completed",
             lambda ev: self._on_chapter_completed(),
         )
+        self.event_bus.subscribe(
+            "ending_reached",
+            lambda ev: self._on_ending_reached(ev.payload),
+        )
 
     def _on_puzzle_solved(self, payload: dict[str, Any]) -> None:
         if payload.get("puzzle_id") == "puz_ghost_gate":
@@ -249,26 +274,52 @@ class LoopGame:
             return
         clues_found = len(self.narrative_system.discovered)
         total_clues = len(self.narrative_system.registry)
+        next_id = self.chapter_cfg.get("next_chapter_id")
+        footer = (
+            "Press ENTER to advance to the next chapter"
+            if next_id
+            else "Press ENTER or ESC to continue"
+        )
         self.complete_overlay = InfoOverlay(
             self.chapter_cfg.get("completion_title", "Chapter Complete"),
             [
-                self.chapter_cfg.get("completion_text", "Chapter 01 complete."),
+                self.chapter_cfg.get("completion_text", "Chapter complete."),
                 f"Loops Completed: {self.world.loop_number}",
                 f"Clues Discovered: {clues_found} / {total_clues}",
-                "Progress can be saved or you may continue exploring Sector A.",
+                "Progress saved or ready for next sector." if next_id else "Final sector complete.",
             ],
-            footer="Press ENTER or ESC to continue",
+            footer=footer,
         )
+        self._pending_next_chapter = next_id
+        self._set_mode(GameMode.CHAPTER_COMPLETE)
+
+    def _on_ending_reached(self, payload: dict[str, Any]) -> None:
+        if self.world is None or self.narrative_system is None:
+            return
+        clues_found = len(self.narrative_system.discovered)
+        total_clues = len(self.narrative_system.registry)
+        self.complete_overlay = InfoOverlay(
+            str(payload.get("ending_title", "Ending Reached")),
+            [
+                str(payload.get("ending_text", "")),
+                f"Final Loop Count: {self.world.loop_number}",
+                f"Chapter Clues Discovered: {clues_found} / {total_clues}",
+                "Thank you for playing THE LOOP — Reality Reset.",
+            ],
+            footer="Press ENTER or ESC to return to Main Menu",
+        )
+        self._pending_next_chapter = "__MAIN_MENU__"
         self._set_mode(GameMode.CHAPTER_COMPLETE)
 
     def start_new_game(self, chapter_id: str = "ch_01_awakening") -> None:
         """Initialize a fresh chapter run at Loop 01."""
+        self._pending_next_chapter: str | None = None
         self._bind_event_listeners()
         world, ch_cfg = self.map_loader.load_chapter_world(chapter_id)
         self.world = world
         self.chapter_cfg = ch_cfg
 
-        puzzle_defs = self.map_loader.load_puzzles_config()
+        puzzle_defs = self.map_loader.load_puzzles_config(chapter_id)
         self.puzzle_system = PuzzleSystem(puzzle_defs, self.event_bus)
         self.narrative_system = NarrativeSystem(ch_cfg.get("clues", []), self.event_bus)
         self.inventory.clear()
@@ -392,8 +443,10 @@ class LoopGame:
         grab_mouse = new_mode == GameMode.PLAYING and not self.headless
         pygame.event.set_grab(grab_mouse)
         pygame.mouse.set_visible(not grab_mouse)
-        # Flush relative mouse delta so opening/closing menus doesn't snap camera
+        # Flush relative mouse delta and discard first frame on enter so camera never snaps
         pygame.mouse.get_rel()
+        if new_mode == GameMode.PLAYING:
+            self._skip_mouse_frames = 1
 
     def _apply_settings(self) -> None:
         self.renderer.effects_enabled = self.settings.effects_enabled
@@ -421,26 +474,72 @@ class LoopGame:
         """Main desktop loop with clamped delta time and graceful error handling."""
         try:
             while self.running:
-                raw_dt = self.clock.tick(config.TARGET_FPS) / 1000.0
+                raw_dt = self.clock.tick(self.fps_cap) / 1000.0
                 dt = min(raw_dt, config.MAX_DELTA_TIME)
+                self._record_frame(raw_dt)
                 self._process_events()
                 if self.mode == GameMode.PLAYING:
                     self._update_simulation(dt)
                 self._render()
+                if self.show_fps:
+                    self._draw_fps_overlay()
                 pygame.display.flip()
         except Exception as exc:
             self.logger.exception("Unhandled error in main loop: %s", exc)
             raise
         finally:
+            self._log_fps_summary()
             pygame.event.set_grab(False)
             pygame.mouse.set_visible(True)
             pygame.quit()
+
+    def _record_frame(self, raw_dt: float) -> None:
+        """Sample real frame time during gameplay only (menus would skew results)."""
+        if self.mode != GameMode.PLAYING:
+            return
+        if self.fps_monitor.add_frame(raw_dt):
+            w, h = self.screen.get_size()
+            self.logger.info(
+                "%s",
+                FpsMonitor.format(
+                    self.fps_monitor.window_stats(),
+                    f"[perf {w}x{h} scale={self.settings.render_scale} cap={self.fps_cap or 'off'}]",
+                ),
+            )
+
+    def _log_fps_summary(self) -> None:
+        stats = self.fps_monitor.session_stats()
+        if stats.frames == 0:
+            return
+        w, h = self.screen.get_size() if pygame.display.get_init() else (0, 0)
+        line = FpsMonitor.format(
+            stats,
+            f"[perf SESSION {w}x{h} scale={self.settings.render_scale} cap={self.fps_cap or 'off'}]",
+        )
+        self.logger.info("%s", line)
+        print(line)
+
+    def _draw_fps_overlay(self) -> None:
+        w, h = self.screen.get_size()
+        text = (
+            f"{self.fps_monitor.current_fps:5.1f} FPS  |  {w}x{h}  "
+            f"scale {self.settings.render_scale:.1f}  cap {self.fps_cap or 'off'}"
+        )
+        surf = self.font_sm.render(text, True, config.COLOR_SUCCESS)
+        box = pygame.Surface((surf.get_width() + 16, surf.get_height() + 10), pygame.SRCALPHA)
+        box.fill((*config.COLOR_BASE_DARK, 200))
+        x = w // 2 - box.get_width() // 2
+        self.screen.blit(box, (x, 8))
+        self.screen.blit(surf, (x + 8, 13))
 
     def _process_events(self) -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
                 return
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
+                self.show_fps = not self.show_fps
+                continue
             if event.type == pygame.VIDEORESIZE and not self.settings.fullscreen:
                 w = max(640, event.w)
                 h = max(360, event.h)
@@ -448,6 +547,10 @@ class LoopGame:
                 self.renderer.resize(w, h, self.settings.render_scale)
             elif event.type == pygame.WINDOWFOCUSLOST and self.mode == GameMode.PLAYING:
                 self._set_mode(GameMode.PAUSED)
+                continue
+            elif event.type == pygame.WINDOWFOCUSGAINED and self.mode == GameMode.PLAYING:
+                pygame.mouse.get_rel()
+                self._skip_mouse_frames = 1
                 continue
 
             self._dispatch_mode_event(event)
@@ -459,6 +562,8 @@ class LoopGame:
                 self.start_new_game("ch_01_awakening")
             elif action == "continue":
                 self.load_saved_game(1)
+            elif action == "chapter_select":
+                self._set_mode(GameMode.CHAPTER_SELECT)
             elif action == "settings":
                 self._settings_return_mode = GameMode.MAIN_MENU
                 self._set_mode(GameMode.SETTINGS)
@@ -467,13 +572,30 @@ class LoopGame:
             elif action == "quit":
                 self.running = False
 
+        elif self.mode == GameMode.CHAPTER_SELECT:
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                self._set_mode(GameMode.MAIN_MENU)
+                return
+            action = self.chapter_menu.handle_event(event)
+            if action == "back":
+                self._set_mode(GameMode.MAIN_MENU)
+            elif action is not None:
+                self.start_new_game(action)
+
         elif self.mode == GameMode.CREDITS:
             if self.credits_overlay.handle_event(event):
                 self._set_mode(GameMode.MAIN_MENU)
 
         elif self.mode == GameMode.CHAPTER_COMPLETE and self.complete_overlay is not None:
             if self.complete_overlay.handle_event(event):
-                self._set_mode(GameMode.PLAYING)
+                nxt = getattr(self, "_pending_next_chapter", None)
+                if nxt == "__MAIN_MENU__":
+                    self._refresh_menu_states()
+                    self._set_mode(GameMode.MAIN_MENU)
+                elif nxt:
+                    self.start_new_game(nxt)
+                else:
+                    self._set_mode(GameMode.PLAYING)
 
         elif self.mode == GameMode.SETTINGS:
             prev_fs = self.settings.fullscreen
@@ -521,10 +643,7 @@ class LoopGame:
             self._handle_playing_event(event)
 
     def _handle_playing_event(self, event: pygame.event.Event) -> None:
-        if event.type == pygame.MOUSEMOTION:
-            dx, _ = event.rel
-            self.player.apply_mouse_look(dx, self.settings.mouse_sensitivity)
-        elif event.type == pygame.KEYDOWN:
+        if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self._set_mode(GameMode.PAUSED)
             elif event.key == pygame.K_j:
@@ -561,6 +680,12 @@ class LoopGame:
             or self.interaction is None
         ):
             return
+
+        dx, _ = pygame.mouse.get_rel()
+        if self._skip_mouse_frames > 0:
+            self._skip_mouse_frames -= 1
+        elif dx != 0:
+            self.player.apply_mouse_look(dx, self.settings.mouse_sensitivity)
 
         keys = pygame.key.get_pressed()
         forward = (1.0 if keys[pygame.K_w] else 0.0) - (1.0 if keys[pygame.K_s] else 0.0)
@@ -632,6 +757,12 @@ class LoopGame:
     def _render(self) -> None:
         if self.mode == GameMode.MAIN_MENU:
             self.main_menu.render(
+                self.screen, self.font_title, self.font_lg, self.font_md, self.font_sm
+            )
+            return
+
+        if self.mode == GameMode.CHAPTER_SELECT:
+            self.chapter_menu.render(
                 self.screen, self.font_title, self.font_lg, self.font_md, self.font_sm
             )
             return

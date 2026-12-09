@@ -27,7 +27,7 @@ def chapter1_bundle():
     """Load a fresh Chapter 01 world and all core subsystems."""
     loader = MapLoader()
     world, ch_cfg = loader.load_chapter_world("ch_01_awakening")
-    puzzles_cfg = loader.load_puzzles_config()
+    puzzles_cfg = loader.load_puzzles_config("ch_01_awakening")
     bus = EventBus()
     obj_mgr = ObjectManager()
     room_mgr = RoomManager()

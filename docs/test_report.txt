@@ -1,0 +1,43 @@
+﻿THE LOOP — Automated Test Report
+Generated: 2026-12-09 18:41:43 +05:00
+Command: .\.venv\Scripts\pytest.exe -v
+Hardware: Intel Core i5-1135G7 @ 2.40GHz | Intel Iris Xe Graphics | 15.7 GB RAM | Windows 11 Pro
+=========================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- A:\Projects\THE_LOOP\THE_LOOP\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: A:\Projects\THE_LOOP\THE_LOOP
+collecting ... collected 29 items
+
+tests/test_chapters_expansion.py::test_all_5_chapters_15_rooms_and_assets_exist PASSED [  3%]
+tests/test_chapters_expansion.py::test_chapter_03_dynamic_corridor_and_object_placement PASSED [  6%]
+tests/test_chapters_expansion.py::test_chapter_05_all_three_endings PASSED [ 10%]
+tests/test_engine_integration.py::test_raycaster_casts_valid_depths_and_uvs PASSED [ 13%]
+tests/test_engine_integration.py::test_collision_prevents_wall_penetration_and_corner_snag PASSED [ 17%]
+tests/test_engine_integration.py::test_full_chapter_01_vertical_slice_playthrough PASSED [ 20%]
+tests/test_engine_integration.py::test_door_animation_opens_grid_passability PASSED [ 24%]
+tests/test_engine_integration.py::test_headless_game_render_and_save_cycle PASSED [ 27%]
+tests/test_engine_integration.py::test_360_camera_wrapping_keyboard_turn_and_mouse_snap_discard PASSED [ 31%]
+tests/test_engine_integration.py::test_headless_game_render_save_load_cycle PASSED [ 34%]
+tests/test_fps_monitor.py::test_fps_stats_average_min_and_one_percent_low PASSED [ 37%]
+tests/test_fps_monitor.py::test_periodic_log_trigger_and_ignores_invalid_frames PASSED [ 41%]
+tests/test_fps_monitor.py::test_empty_monitor_reports_zero PASSED        [ 44%]
+tests/test_ghost.py::test_shortest_arc_angle_interpolation PASSED        [ 48%]
+tests/test_ghost.py::test_controlled_sampling_rate_and_caps PASSED       [ 51%]
+tests/test_ghost.py::test_ghost_json_round_trip_and_interpolation PASSED [ 55%]
+tests/test_ghost.py::test_ghost_opt_in_plate_and_blocked_or_missing_targets PASSED [ 58%]
+tests/test_loop.py::test_reset_algorithm_increments_loop_preserves_memory_and_spawns_ghost PASSED [ 62%]
+tests/test_loop.py::test_repeated_resets_with_active_ghost_remain_stable PASSED [ 65%]
+tests/test_memory.py::test_persistence_policy_parsing PASSED             [ 68%]
+tests/test_memory.py::test_transient_objects_reset_while_persistent_objects_survive PASSED [ 72%]
+tests/test_memory.py::test_inventory_drops_transient_items_and_keeps_persistent_items PASSED [ 75%]
+tests/test_puzzles.py::test_switch_sequence_puzzle PASSED                [ 79%]
+tests/test_puzzles.py::test_item_requirement_puzzle PASSED               [ 82%]
+tests/test_puzzles.py::test_ghost_triggered_plate_and_multi_loop_condition PASSED [ 86%]
+tests/test_puzzles.py::test_object_placement_and_timed_event_puzzles PASSED [ 89%]
+tests/test_save_load.py::test_atomic_save_and_load_round_trip PASSED     [ 93%]
+tests/test_save_load.py::test_corrupt_save_database_is_backed_up_and_recovered PASSED [ 96%]
+tests/test_save_load.py::test_multiple_save_slots_and_future_schema_recovery PASSED [100%]
+
+============================= 29 passed in 1.50s ==============================
+

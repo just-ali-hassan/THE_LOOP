@@ -1,6 +1,7 @@
 {
   "puzzles": [
     {
+      "chapter_id": "ch_01_awakening",
       "puzzle_id": "puz_relay_sequence",
       "title": "Observation Power Sequence",
       "puzzle_type": "switch_sequence",
@@ -11,6 +12,7 @@
       "description": "Activate Relay Alpha, then Relay Beta to unseal Observation Chamber."
     },
     {
+      "chapter_id": "ch_01_awakening",
       "puzzle_id": "puz_storage_unlock",
       "title": "Storage Vault Access",
       "puzzle_type": "item_requirement",
@@ -21,6 +23,7 @@
       "description": "Present the Storage Keycard at the Storage Vault door."
     },
     {
+      "chapter_id": "ch_01_awakening",
       "puzzle_id": "puz_ghost_gate",
       "title": "Temporal Plate Synchronization",
       "puzzle_type": "ghost_triggered_plate",
@@ -31,6 +34,7 @@
       "description": "A temporal ghost must depress the Storage Sync Plate."
     },
     {
+      "chapter_id": "ch_01_awakening",
       "puzzle_id": "puz_awakening_exit",
       "title": "Awakening Conduit Stabilization",
       "puzzle_type": "multi_loop_condition",
@@ -46,6 +50,145 @@
       },
       "unlock_flag": "ch_01_exit_ready",
       "description": "Combine Loop >= 2, an attuned Memory Anchor, and an active Ghost Sync Plate."
+    },
+    {
+      "chapter_id": "ch_02_forgotten",
+      "puzzle_id": "puz_ch02_security_badge",
+      "title": "Security Vault Access",
+      "puzzle_type": "item_requirement",
+      "persistent": true,
+      "required_item_id": "item_security_badge",
+      "target_object_id": "door_ch02_arch_sec",
+      "unlock_flag": "ch02_security_unlocked",
+      "description": "Use the Officer Security Badge to unlock Security."
+    },
+    {
+      "chapter_id": "ch_02_forgotten",
+      "puzzle_id": "puz_ch02_ghost_plate",
+      "title": "Archive Echo Resonance",
+      "puzzle_type": "ghost_triggered_plate",
+      "persistent": false,
+      "plate_object_id": "plate_ch02_archive",
+      "require_ghost": true,
+      "unlock_flag": "ch02_plate_active",
+      "description": "Ghost holds the Archive Echo Plate."
+    },
+    {
+      "chapter_id": "ch_02_forgotten",
+      "puzzle_id": "puz_ch02_timed_override",
+      "title": "Security Timed Override",
+      "puzzle_type": "timed_event",
+      "persistent": true,
+      "trigger_object_id": "sw_ch02_timed_trigger",
+      "goal_object_id": "sw_ch02_timed_goal",
+      "goal_state_key": "active",
+      "goal_state_value": true,
+      "time_limit": 8.0,
+      "unlock_flag": "ch02_timed_ok",
+      "description": "Flip Timed Override Start then Timed Override Confirm within 8 seconds."
+    },
+    {
+      "chapter_id": "ch_02_forgotten",
+      "puzzle_id": "puz_ch02_forgotten_exit",
+      "title": "Sector B Exit Stabilization",
+      "puzzle_type": "multi_loop_condition",
+      "persistent": true,
+      "conditions": {
+        "min_loop": 2,
+        "required_object_state": {
+          "object_id": "obj_ch02_archive_anchor",
+          "key": "attuned",
+          "value": true
+        },
+        "required_puzzles_solved": ["puz_ch02_ghost_plate", "puz_ch02_timed_override"]
+      },
+      "unlock_flag": "ch_02_exit_ready",
+      "description": "Loop >= 2, Archive Anchor attuned, Ghost Plate, and Timed Override."
+    },
+    {
+      "chapter_id": "ch_03_distortion",
+      "puzzle_id": "puz_ch03_mirror_placement",
+      "title": "Mirror Focus Alignment",
+      "puzzle_type": "object_placement",
+      "persistent": true,
+      "target_object_id": "obj_ch03_mirror_pedestal",
+      "placed_item_id": "item_mirror_lens",
+      "unlock_flag": "ch03_mirror_aligned",
+      "description": "Place the Mirror Refraction Lens onto the Mirror Focus Pedestal."
+    },
+    {
+      "chapter_id": "ch_03_distortion",
+      "puzzle_id": "puz_ch03_distortion_exit",
+      "title": "Clock Room Convergence",
+      "puzzle_type": "multi_loop_condition",
+      "persistent": true,
+      "conditions": {
+        "min_loop": 2,
+        "required_puzzles_solved": ["puz_ch03_mirror_placement"]
+      },
+      "unlock_flag": "ch_03_exit_ready",
+      "description": "Reach Loop >= 2 with the Mirror Lens aligned."
+    },
+    {
+      "chapter_id": "ch_04_experiment",
+      "puzzle_id": "puz_ch04_lab_sequence",
+      "title": "Three-Stage Containment Sequence",
+      "puzzle_type": "switch_sequence",
+      "persistent": true,
+      "sequence": ["sw_ch04_1", "sw_ch04_2", "sw_ch04_3"],
+      "unlock_flag": "ch04_sequence_ok",
+      "description": "Activate Containment Relays 1 -> 2 -> 3 in order."
+    },
+    {
+      "chapter_id": "ch_04_experiment",
+      "puzzle_id": "puz_ch04_chamber_plate",
+      "title": "Experiment Chamber Echo Plate",
+      "puzzle_type": "ghost_triggered_plate",
+      "persistent": false,
+      "plate_object_id": "plate_ch04_chamber",
+      "require_ghost": true,
+      "unlock_flag": "ch04_plate_active",
+      "description": "Ghost stands on the Chamber Sync Plate."
+    },
+    {
+      "chapter_id": "ch_04_experiment",
+      "puzzle_id": "puz_ch04_experiment_exit",
+      "title": "Core Threshold Stabilization",
+      "puzzle_type": "multi_loop_condition",
+      "persistent": true,
+      "conditions": {
+        "min_loop": 2,
+        "required_object_state": {
+          "object_id": "obj_ch04_exp_anchor",
+          "key": "attuned",
+          "value": true
+        },
+        "required_puzzles_solved": ["puz_ch04_chamber_plate"]
+      },
+      "unlock_flag": "ch_04_exit_ready",
+      "description": "Loop >= 2, Experiment Anchor attuned, and Ghost on Chamber Plate."
+    },
+    {
+      "chapter_id": "ch_05_last_loop",
+      "puzzle_id": "puz_ch05_core_stabilize",
+      "title": "Core Stabilizer Integration",
+      "puzzle_type": "object_placement",
+      "persistent": true,
+      "target_object_id": "obj_ch05_core_pedestal",
+      "placed_item_id": "item_core_stabilizer",
+      "unlock_flag": "ch05_core_ready",
+      "description": "Place the Core Stabilizer onto the Core Pedestal."
+    },
+    {
+      "chapter_id": "ch_05_last_loop",
+      "puzzle_id": "puz_ch05_echo_convergence",
+      "title": "Nexus Echo Convergence",
+      "puzzle_type": "ghost_triggered_plate",
+      "persistent": false,
+      "plate_object_id": "plate_ch05_echo",
+      "require_ghost": true,
+      "unlock_flag": "ch05_convergence_ready",
+      "description": "Ghost depresses the Nexus Convergence Plate in the Final Room."
     }
   ]
 }

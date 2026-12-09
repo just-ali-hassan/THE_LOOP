@@ -149,6 +149,76 @@ def test_headless_game_render_and_save_cycle(tmp_path, monkeypatch):
         pygame.quit()
 
 
+def test_360_camera_wrapping_keyboard_turn_and_mouse_snap_discard(tmp_path, monkeypatch, chapter1_bundle):
+    """Verify unbounded 360 rotation wraps cleanly in [0, 2pi), raycaster has no seam, and snap deltas discard."""
+    import math
+    import pygame
+    from engine.game import GameMode, LoopGame
+    from player.controller import PlayerController
+
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+
+    world = chapter1_bundle["world"]
+    ctrl = PlayerController(x=2.5, y=3.5, angle=0.0)
+
+    # Full positive and negative 360+ mouse spins keep angle in [0, tau)
+    ctrl.apply_mouse_look(dx=5000.0, sensitivity=0.0024)
+    assert 0.0 <= ctrl.angle < math.tau
+    ctrl.apply_mouse_look(dx=-9000.0, sensitivity=0.0024)
+    assert 0.0 <= ctrl.angle < math.tau
+
+    # Keyboard turning wraps smoothly across 0 <-> 2pi
+    ctrl.set_pose(2.5, 3.5, 0.05)
+    ctrl.update(dt=0.1, forward_input=0.0, strafe_input=0.0, turn_input=-1.0, world=world)
+    assert 0.0 <= ctrl.angle < math.tau
+    assert ctrl.angle > 6.0
+
+    # Raycaster across 0 / 2pi seam produces identical wall distance & tex_u
+    rc = Raycaster(num_rays=128)
+    cam_before = Camera(x=2.5, y=3.5, angle=math.tau - 1e-5)
+    cam_after = Camera(x=2.5, y=3.5, angle=1e-5)
+    res_b = rc.cast_rays(cam_before, world.grid)
+    res_a = rc.cast_rays(cam_after, world.grid)
+    assert np.allclose(res_b.perp_dist, res_a.perp_dist, atol=1e-3)
+
+    # LoopGame discards first frame mouse delta after unpausing and releases grab on overlays
+    grab_calls = []
+    vis_calls = []
+    monkeypatch.setattr(pygame.event, "set_grab", lambda flag: grab_calls.append(flag))
+    monkeypatch.setattr(pygame.mouse, "set_visible", lambda flag: vis_calls.append(flag))
+    monkeypatch.setattr(pygame.mouse, "get_rel", lambda: (400, 0))
+
+    game = LoopGame(db_path=tmp_path / "mouselook.db", headless=True)
+    try:
+        game.start_new_game("ch_01_awakening")
+        start_angle = game.player.angle
+        # First simulation frame after entering PLAYING discards the 400px snap delta
+        game._update_simulation(1.0 / 60.0)
+        assert game.player.angle == start_angle
+
+        # Second frame applies mouse delta with configured sensitivity
+        game._update_simulation(1.0 / 60.0)
+        expected = (start_angle + 400 * game.settings.mouse_sensitivity) % math.tau
+        assert math.isclose(game.player.angle, expected, abs_tol=1e-6)
+
+        # Entering Pause/Journal/Inventory/Settings/Credits/ChapterComplete disables grab & shows cursor
+        for m in (
+            GameMode.PAUSED,
+            GameMode.JOURNAL,
+            GameMode.INVENTORY,
+            GameMode.SETTINGS,
+            GameMode.CREDITS,
+            GameMode.CHAPTER_COMPLETE,
+            GameMode.MAIN_MENU,
+        ):
+            game._set_mode(m)
+            assert grab_calls[-1] is False
+            assert vis_calls[-1] is True
+    finally:
+        pygame.quit()
+
+
 
 def test_headless_game_render_save_load_cycle(tmp_path, monkeypatch):
     """Verify full LoopGame initialization, 2.5D rendering, HUD, and SQLite save/load."""

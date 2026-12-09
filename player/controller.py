@@ -21,7 +21,7 @@ class PlayerController:
     ) -> None:
         self.x = x
         self.y = y
-        self.angle = angle
+        self.angle = angle % math.tau
         self.radius = radius
         self.flashlight_on: bool = True
         self.bob_phase: float = 0.0
@@ -32,11 +32,11 @@ class PlayerController:
         """Teleport/reposition player cleanly."""
         self.x = x
         self.y = y
-        self.angle = angle % (2.0 * math.pi)
+        self.angle = angle % math.tau
 
     def apply_mouse_look(self, dx: float, sensitivity: float) -> None:
-        """Rotate player camera angle by horizontal mouse delta."""
-        self.angle = (self.angle + dx * sensitivity) % (2.0 * math.pi)
+        """Rotate player camera angle by horizontal mouse delta (unbounded 360 deg)."""
+        self.angle = (self.angle + dx * sensitivity) % math.tau
 
     def toggle_flashlight(self) -> bool:
         """Toggle flashlight and return new state."""
@@ -53,7 +53,7 @@ class PlayerController:
     ) -> bool:
         """Move and collide player in 2D grid space. Returns True if a footstep sound should play."""
         if turn_input != 0.0:
-            self.angle = (self.angle + turn_input * config.KEY_TURN_SPEED * dt) % (2.0 * math.pi)
+            self.angle = (self.angle + turn_input * config.KEY_TURN_SPEED * dt) % math.tau
 
         vx = 0.0
         vy = 0.0

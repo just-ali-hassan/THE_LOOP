@@ -36,18 +36,30 @@ class RoomManager:
             if not self._matches_condition(world, rule.get("condition", {}), solved_puzzles):
                 continue
 
+            changes: dict[str, Any] = rule.get("apply", {})
+            rule_applied = False
+
+            for tile_op in changes.get("set_tiles", []):
+                gx, gy, tile_val = int(tile_op["x"]), int(tile_op["y"]), int(tile_op["tile"])
+                h, w = world.grid.shape
+                if 0 <= gy < h and 0 <= gx < w:
+                    world.grid[gy, gx] = tile_val
+                    rule_applied = True
+
             target_id = rule.get("target_object_id")
             if target_id and target_id in world.objects:
                 obj = world.objects[target_id]
-                changes: dict[str, Any] = rule.get("apply", {})
                 if "inspect_text" in changes:
                     obj.inspect_text = str(changes["inspect_text"])
                 if "sprite" in changes:
                     obj.current_state["sprite"] = str(changes["sprite"])
                 for key, val in changes.items():
-                    if key not in ("inspect_text",):
+                    if key not in ("inspect_text", "set_tiles"):
                         obj.current_state[key] = val
-                applied.append(str(rule.get("rule_id", target_id)))
+                rule_applied = True
+
+            if rule_applied:
+                applied.append(str(rule.get("rule_id", target_id or "grid_rule")))
         return applied
 
     @staticmethod
@@ -62,4 +74,9 @@ class RoomManager:
             return False
         if "flag" in condition and not world.progress_flags.get(condition["flag"]):
             return False
+        req_obj = condition.get("required_object_state")
+        if req_obj:
+            obj = world.objects.get(req_obj["object_id"])
+            if obj is None or obj.current_state.get(req_obj["key"]) != req_obj["value"]:
+                return False
         return True

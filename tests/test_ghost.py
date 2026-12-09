@@ -14,6 +14,12 @@ def test_shortest_arc_angle_interpolation():
     mid = lerp_angle(3.0, -3.0, 0.5)
     assert math.isclose(abs(mid), math.pi, abs_tol=1e-4)
 
+    # Crossing 0 / 2pi seam clockwise and counter-clockwise must take short arc
+    cw = lerp_angle(6.20, 0.10, 0.5) % math.tau
+    assert cw < 0.20 or cw > 6.10
+    ccw = lerp_angle(0.10, 6.20, 0.5) % math.tau
+    assert ccw < 0.20 or ccw > 6.10
+
 
 def test_controlled_sampling_rate_and_caps():
     ghost = GhostSystem(sample_interval=0.1, max_duration=1.0, max_recordings=2)

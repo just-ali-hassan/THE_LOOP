@@ -5,15 +5,12 @@
       "title": "01 — Awakening",
       "subtitle": "The Continuum Facility — Sector A",
       "map_id": "ch_01_map",
-      "spawn": {
-        "x": 2.5,
-        "y": 3.5,
-        "angle": 0.0
-      },
-      "intro_text": "You wake to a low hum. Your chronometer flickers. Explore Reception and inspect the facility logs.",
+      "next_chapter_id": "ch_02_forgotten",
+      "spawn": {"x": 2.5, "y": 3.5, "angle": 0.0},
+      "intro_text": "You wake to a low hum. Explore Reception and inspect the facility logs.",
       "completion_puzzle_id": "puz_awakening_exit",
-      "completion_title": "Awakening Complete",
-      "completion_text": "The Exit Conduit stabilizes around your temporal echo. The facility remembers what you chose to preserve—and prepares the next deeper sector.",
+      "completion_title": "Chapter 01 Complete — Awakening",
+      "completion_text": "The Exit Conduit stabilizes around your temporal echo. Sector B unseals ahead.",
       "clues": [
         {
           "clue_id": "clue_01_protocol",
@@ -65,18 +62,178 @@
           "description": "Observation door unseals once relay sequence puzzle is solved",
           "target_object_id": "door_hall_obs",
           "condition": {"puzzle_solved": "puz_relay_sequence"},
-          "apply": {
-            "locked": false
-          }
+          "apply": {"locked": false}
         },
         {
           "rule_id": "rule_storage_door_remembered",
           "description": "Storage door remains unlatched after keycard puzzle is solved",
           "target_object_id": "door_hall_storage",
           "condition": {"puzzle_solved": "puz_storage_unlock"},
+          "apply": {"locked": false}
+        }
+      ]
+    },
+    {
+      "chapter_id": "ch_02_forgotten",
+      "title": "02 — The Forgotten",
+      "subtitle": "Sector B — Administration & Security",
+      "map_id": "ch_02_map",
+      "next_chapter_id": "ch_03_distortion",
+      "spawn": {"x": 2.5, "y": 5.5, "angle": 0.0},
+      "intro_text": "You step into Sector B: abandoned offices and security vaults. Search for personnel records.",
+      "completion_puzzle_id": "puz_ch02_forgotten_exit",
+      "completion_title": "Chapter 02 Complete — The Forgotten",
+      "completion_text": "Security logs confirm your badge predates the facility incident. Deeper distortion sectors await.",
+      "clues": [
+        {
+          "clue_id": "clue_ch02_records",
+          "title": "Personnel File 07",
+          "body": "Intake record signed by your own handwriting—dated seven years before today's baseline timestamp.",
+          "room_id": "room_05_offices",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_ch02_contradiction"]
+        },
+        {
+          "clue_id": "clue_ch02_contradiction",
+          "title": "Archive Timestamp Contradiction",
+          "body": "The Archive ledger lists zero evacuations, yet every workstation remained powered on standby.",
+          "room_id": "room_06_archive",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_ch02_records"]
+        }
+      ],
+      "dynamic_rules": [
+        {
+          "rule_id": "rule_ch02_sec_door",
+          "target_object_id": "door_ch02_arch_sec",
+          "condition": {"puzzle_solved": "puz_ch02_security_badge"},
+          "apply": {"locked": false}
+        }
+      ]
+    },
+    {
+      "chapter_id": "ch_03_distortion",
+      "title": "03 — Distortion",
+      "subtitle": "Sector C — Shifting Corridor & Mirrors",
+      "map_id": "ch_03_map",
+      "next_chapter_id": "ch_04_experiment",
+      "spawn": {"x": 2.5, "y": 5.5, "angle": 0.0},
+      "intro_text": "The architecture here is unstable. Read the Distortion Log to shift the hallway geometry.",
+      "completion_puzzle_id": "puz_ch03_distortion_exit",
+      "completion_title": "Chapter 03 Complete — Distortion",
+      "completion_text": "With the Mirror Lens seated and time aligned, the passage to the Experiment Wing opens.",
+      "clues": [
+        {
+          "clue_id": "clue_ch03_distortion",
+          "title": "Spatial Fold Observation",
+          "body": "Observer Note: When a subject observes the corridor discrepancy or undergoes a reset, the Mirror Room bulkhead folds open.",
+          "room_id": "room_08_changing_hallway",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_ch03_clock"]
+        },
+        {
+          "clue_id": "clue_ch03_clock",
+          "title": "Synchronized Chronometer",
+          "body": "Clock Room Telemetry: All clocks across the Continuum run backward relative to the Core after Loop 02.",
+          "room_id": "room_10_clock_room",
+          "audio_ref": "sfx_memory.wav",
+          "linked_clues": ["clue_ch03_distortion"]
+        }
+      ],
+      "dynamic_rules": [
+        {
+          "rule_id": "rule_ch03_corridor_shift",
+          "description": "Opens the Mirror Room northern passage after clue discovery or reset",
+          "condition": {
+            "required_object_state": {
+              "object_id": "obj_ch03_distortion_note",
+              "key": "read",
+              "value": true
+            }
+          },
           "apply": {
-            "locked": false
+            "set_tiles": [
+              {"x": 7, "y": 2, "tile": 0},
+              {"x": 7, "y": 3, "tile": 0}
+            ]
           }
+        },
+        {
+          "rule_id": "rule_ch03_clock_drift",
+          "target_object_id": "obj_ch03_master_clock",
+          "condition": {"min_loop": 2},
+          "apply": {
+            "state": "drift",
+            "sprite": "sprite_clock_drift.png",
+            "inspect_text": "MASTER CLOCK [00:00 -> 23:59] — Reality boundary thinning."
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": "ch_04_experiment",
+      "title": "04 — The Experiment",
+      "subtitle": "Sector D — Containment & Core Control",
+      "map_id": "ch_04_map",
+      "next_chapter_id": "ch_05_last_loop",
+      "spawn": {"x": 2.5, "y": 5.5, "angle": 0.0},
+      "intro_text": "You have reached the Experiment Wing. Activate the 3-step containment sequence.",
+      "completion_puzzle_id": "puz_ch04_experiment_exit",
+      "completion_title": "Chapter 04 Complete — The Experiment",
+      "completion_text": "The facility wasn't trapping you by accident—it is preserving your consciousness inside the loop.",
+      "clues": [
+        {
+          "clue_id": "clue_ch04_purpose",
+          "title": "Project Continuum Abstract",
+          "body": "Following the containment breach, the Continuum AI initiated continuous 180-second preservation loops to prevent neural decay.",
+          "room_id": "room_11_laboratory",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_ch04_mechanism"]
+        },
+        {
+          "clue_id": "clue_ch04_mechanism",
+          "title": "Reset Mechanism Schematic",
+          "body": "Each reset records the observer's neural path as an echo. Your Ghost is not a phantom—it is your own prior state.",
+          "room_id": "room_13_experiment_chamber",
+          "audio_ref": "sfx_memory.wav",
+          "linked_clues": ["clue_ch04_purpose"]
+        }
+      ],
+      "dynamic_rules": [
+        {
+          "rule_id": "rule_ch04_chamber_door",
+          "target_object_id": "door_ch04_ctrl_exp",
+          "condition": {"puzzle_solved": "puz_ch04_lab_sequence"},
+          "apply": {"locked": false}
+        }
+      ]
+    },
+    {
+      "chapter_id": "ch_05_last_loop",
+      "title": "05 — The Last Loop",
+      "subtitle": "Sector E — Core Chamber & Final Choice",
+      "map_id": "ch_05_map",
+      "spawn": {"x": 2.5, "y": 5.5, "angle": 0.0},
+      "intro_text": "The Core Chamber lies ahead. Stabilize the Core Pedestal and decide the fate of the Continuum.",
+      "completion_puzzle_id": "puz_ch05_core_stabilize",
+      "completion_title": "The Last Loop",
+      "completion_text": "Choose an ending terminal in the Final Room.",
+      "clues": [
+        {
+          "clue_id": "clue_ch05_truth",
+          "title": "Final Observer Synthesis",
+          "body": "In the Final Room, three paths await: Preserve the Loop, Shatter the Loop (Loop >= 2 with Core Stabilized), or Achieve Echo Convergence (Ghost on the Final Plate on Loop >= 2).",
+          "room_id": "room_14_core_chamber",
+          "audio_ref": "sfx_memory.wav",
+          "linked_clues": []
+        }
+      ],
+      "dynamic_rules": [
+        {
+          "rule_id": "rule_ch05_final_door",
+          "target_object_id": "door_ch05_core_final",
+          "condition": {"puzzle_solved": "puz_ch05_core_stabilize"},
+          "apply": {"locked": false}
         }
       ]
     }

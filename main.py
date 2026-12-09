@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import logging
 import sys
 from pathlib import Path
@@ -27,12 +28,28 @@ def _ensure_offline_assets() -> None:
         generate_all()
 
 
-def main() -> int:
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=config.GAME_TITLE)
+    parser.add_argument(
+        "--fps",
+        action="store_true",
+        help="Show the FPS overlay at startup (toggle any time with F3).",
+    )
+    parser.add_argument(
+        "--uncapped",
+        action="store_true",
+        help="Disable the 60 FPS cap to measure raw renderer throughput.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
     """Launch THE LOOP — Reality Reset."""
+    args = _parse_args(argv)
     logger = config.configure_logging()
     try:
         _ensure_offline_assets()
-        game = LoopGame()
+        game = LoopGame(show_fps=args.fps, uncapped=args.uncapped)
         game.run()
         return 0
     except Exception as exc:
