@@ -1,0 +1,84 @@
+{
+  "chapters": [
+    {
+      "chapter_id": "ch_01_awakening",
+      "title": "01 — Awakening",
+      "subtitle": "The Continuum Facility — Sector A",
+      "map_id": "ch_01_map",
+      "spawn": {
+        "x": 2.5,
+        "y": 3.5,
+        "angle": 0.0
+      },
+      "intro_text": "You wake to a low hum. Your chronometer flickers. Explore Reception and inspect the facility logs.",
+      "completion_puzzle_id": "puz_awakening_exit",
+      "completion_title": "Awakening Complete",
+      "completion_text": "The Exit Conduit stabilizes around your temporal echo. The facility remembers what you chose to preserve—and prepares the next deeper sector.",
+      "clues": [
+        {
+          "clue_id": "clue_01_protocol",
+          "title": "Continuum Directive 01",
+          "body": "Facility Notice: During a Reality Reset, ordinary fixtures, unlocked doors, and standard tools return to baseline. Only tagged Memory Anchors and recorded knowledge endure.",
+          "room_id": "room_01_reception",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_03_anchor"]
+        },
+        {
+          "clue_id": "clue_02_relay_log",
+          "title": "Auxiliary Relay Calibration",
+          "body": "Relay sequence Alpha-Beta restored power to the Observation Chamber interlock. The corridor mural appears slightly shifted from its schematic.",
+          "room_id": "room_02_hallway",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_04_observer"]
+        },
+        {
+          "clue_id": "clue_03_anchor",
+          "title": "Memory Anchor Resonance",
+          "body": "The Chronos Resonator in Storage is bound to persistent memory. Even if the facility resets around you, its attuned state will survive into the next loop.",
+          "room_id": "room_03_storage",
+          "audio_ref": "sfx_memory.wav",
+          "linked_clues": ["clue_01_protocol", "clue_04_observer"]
+        },
+        {
+          "clue_id": "clue_04_observer",
+          "title": "Observation Protocol: Echo Sync",
+          "body": "Observation Note: The Exit Conduit requires Loop >= 2, an attuned Memory Anchor, and continuous weight on the Storage Pressure Plate. Stand on the Storage Plate, reset at the Hallway Console, then let your Ghost hold the plate while you enter Observation.",
+          "room_id": "room_04_observation",
+          "audio_ref": "sfx_clue.wav",
+          "linked_clues": ["clue_02_relay_log", "clue_03_anchor"]
+        }
+      ],
+      "dynamic_rules": [
+        {
+          "rule_id": "rule_clock_drift",
+          "description": "Anomaly clock drifts after the first reset",
+          "target_object_id": "obj_anomaly_clock",
+          "condition": {"min_loop": 2},
+          "apply": {
+            "state": "drift",
+            "sprite": "sprite_clock_drift.png",
+            "inspect_text": "CHRONOMETER [07:59] — Temporal drift detected. You were already here one minute earlier."
+          }
+        },
+        {
+          "rule_id": "rule_obs_door_power",
+          "description": "Observation door unseals once relay sequence puzzle is solved",
+          "target_object_id": "door_hall_obs",
+          "condition": {"puzzle_solved": "puz_relay_sequence"},
+          "apply": {
+            "locked": false
+          }
+        },
+        {
+          "rule_id": "rule_storage_door_remembered",
+          "description": "Storage door remains unlatched after keycard puzzle is solved",
+          "target_object_id": "door_hall_storage",
+          "condition": {"puzzle_solved": "puz_storage_unlock"},
+          "apply": {
+            "locked": false
+          }
+        }
+      ]
+    }
+  ]
+}

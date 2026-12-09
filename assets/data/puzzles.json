@@ -1,0 +1,51 @@
+{
+  "puzzles": [
+    {
+      "puzzle_id": "puz_relay_sequence",
+      "title": "Observation Power Sequence",
+      "puzzle_type": "switch_sequence",
+      "persistent": true,
+      "sequence": ["sw_relay_alpha", "sw_relay_beta"],
+      "unlock_clue_id": "clue_02_relay_log",
+      "unlock_flag": "relay_powered",
+      "description": "Activate Relay Alpha, then Relay Beta to unseal Observation Chamber."
+    },
+    {
+      "puzzle_id": "puz_storage_unlock",
+      "title": "Storage Vault Access",
+      "puzzle_type": "item_requirement",
+      "persistent": true,
+      "required_item_id": "item_storage_keycard",
+      "target_object_id": "door_hall_storage",
+      "unlock_flag": "storage_unlocked",
+      "description": "Present the Storage Keycard at the Storage Vault door."
+    },
+    {
+      "puzzle_id": "puz_ghost_gate",
+      "title": "Temporal Plate Synchronization",
+      "puzzle_type": "ghost_triggered_plate",
+      "persistent": false,
+      "plate_object_id": "plate_ghost_sync",
+      "require_ghost": true,
+      "unlock_flag": "ghost_plate_active",
+      "description": "A temporal ghost must depress the Storage Sync Plate."
+    },
+    {
+      "puzzle_id": "puz_awakening_exit",
+      "title": "Awakening Conduit Stabilization",
+      "puzzle_type": "multi_loop_condition",
+      "persistent": true,
+      "conditions": {
+        "min_loop": 2,
+        "required_object_state": {
+          "object_id": "obj_memory_anchor",
+          "key": "attuned",
+          "value": true
+        },
+        "required_puzzles_solved": ["puz_ghost_gate"]
+      },
+      "unlock_flag": "ch_01_exit_ready",
+      "description": "Combine Loop >= 2, an attuned Memory Anchor, and an active Ghost Sync Plate."
+    }
+  ]
+}

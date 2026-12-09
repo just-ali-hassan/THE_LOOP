@@ -1,0 +1,64 @@
+{
+  "maps": [
+    {
+      "map_id": "ch_01_map",
+      "width": 22,
+      "height": 14,
+      "textures": {
+        "1": "wall_concrete.png",
+        "2": "wall_lab_panel.png",
+        "3": "wall_storage.png",
+        "4": "wall_observation.png",
+        "5": "wall_door.png",
+        "6": "wall_door_locked.png",
+        "7": "wall_mural.png"
+      },
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 2, 2, 2, 2, 2, 1, 2, 2, 2, 7, 2, 2, 2, 1, 4, 4, 4, 4, 4, 4, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 2, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+        [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 1],
+        [1, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 3, 3, 3, 3, 3, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ],
+      "rooms": [
+        {
+          "room_id": "room_01_reception",
+          "name": "Reception",
+          "description": "A sterile intake chamber lit by cool ceiling strips.",
+          "bounds": {"x1": 1, "y1": 2, "x2": 5, "y2": 4},
+          "ambient_light": 0.42
+        },
+        {
+          "room_id": "room_02_hallway",
+          "name": "Central Hallway",
+          "description": "The spine corridor linking Reception, Storage, and Observation.",
+          "bounds": {"x1": 7, "y1": 2, "x2": 13, "y2": 11},
+          "ambient_light": 0.34
+        },
+        {
+          "room_id": "room_03_storage",
+          "name": "Storage Vault",
+          "description": "Shielded equipment alcove housing temporal anchors and a pressure sensor.",
+          "bounds": {"x1": 1, "y1": 8, "x2": 5, "y2": 11},
+          "ambient_light": 0.28
+        },
+        {
+          "room_id": "room_04_observation",
+          "name": "Observation Chamber",
+          "description": "Glass-lined monitoring room overlooking the Sector A Exit Conduit.",
+          "bounds": {"x1": 15, "y1": 2, "x2": 20, "y2": 5},
+          "ambient_light": 0.38
+        }
+      ]
+    }
+  ]
+}
